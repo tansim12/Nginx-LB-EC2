@@ -53,8 +53,8 @@ output "security_group_node_id" {
   value       = module.security_group_node.id
 }
 
-output "nginx_config" {
-  description = "Rendered Nginx configuration"
-  value       = module.nginx.nginx_config
-  sensitive   = false
-}
+# output "nginx_config" {
+#   description = "Rendered Nginx configuration"
+#   value       = module.nginx.nginx_config
+#   sensitive   = false
+# }

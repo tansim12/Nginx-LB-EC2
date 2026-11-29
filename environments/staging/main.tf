@@ -117,8 +117,8 @@ module "route_table" {
   igw_id             = module.internet_gateway.igw_id
   nat_gateway_id     = module.nat_gateway.nat_gateway_id
   enable_nat_gateway = module.nat_gateway.nat_gateway_enabled
-  public_subnet_ids  = module.subnet.public_subnet_id_list
-  private_subnet_ids = module.subnet.private_subnet_id_list
+  public_subnet_ids  = module.subnet.public_subnet_ids
+  private_subnet_ids = module.subnet.private_subnet_ids
   environment        = var.environment
   name               = var.name_prefix
   common_tags        = var.common_tags

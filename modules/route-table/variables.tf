@@ -20,14 +20,14 @@ variable "enable_nat_gateway" {
 }
 
 variable "public_subnet_ids" {
-  description = "List of public subnet IDs"
-  type        = list(string)
+  description = "Map of AZ to public subnet IDs"
+  type        = map(string)
 }
 
 variable "private_subnet_ids" {
-  description = "List of private subnet IDs"
-  type        = list(string)
-  default     = []
+  description = "Map of AZ to private subnet IDs"
+  type        = map(string)
+  default     = {}
 }
 
 variable "environment" {

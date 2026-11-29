@@ -131,8 +131,8 @@ module "route_table" {
   igw_id             = module.internet_gateway.igw_id
   nat_gateway_id     = module.nat_gateway.nat_gateway_id
   enable_nat_gateway = module.nat_gateway.nat_gateway_enabled
-  public_subnet_ids  = module.subnet.public_subnet_id_list
-  private_subnet_ids = module.subnet.private_subnet_id_list
+  public_subnet_ids  = module.subnet.public_subnet_ids
+  private_subnet_ids = module.subnet.private_subnet_ids
   environment        = var.environment
   name               = var.name_prefix
   common_tags        = var.common_tags
@@ -269,50 +269,50 @@ module "ec2" {
   }
 }
 
-# --- Nginx configuration (template with dynamic upstream) ---
+# # --- Nginx configuration (template with dynamic upstream) ---
 
-module "nginx" {
-  source = "../../modules/nginx"
+# module "nginx" {
+#   source = "../../modules/nginx"
 
-  template_path      = "${path.root}/templates/nginx.conf.tftpl"
-  upstream_name      = "node_backend"
-  upstream_algorithm = var.lb_algorithm
-  listen_port        = 80
-  upstream_servers = [
-    {
-      name = "node-app-1"
-      ip   = module.ec2.private_ips["node-app-1"]
-      port = 3000
-    },
-    {
-      name = "node-app-2"
-      ip   = module.ec2.private_ips["node-app-2"]
-      port = 3000
-    }
-  ]
-}
+#   template_path      = "${path.root}/templates/nginx.conf.tftpl"
+#   upstream_name      = "node_backend"
+#   upstream_algorithm = var.lb_algorithm
+#   listen_port        = 80
+#   upstream_servers = [
+#     {
+#       name = "node-app-1"
+#       ip   = module.ec2.private_ips["node-app-1"]
+#       port = 3000
+#     },
+#     {
+#       name = "node-app-2"
+#       ip   = module.ec2.private_ips["node-app-2"]
+#       port = 3000
+#     }
+#   ]
+# }
 
-# --- Rendered nginx config artifact ---
+# # # --- Rendered nginx config artifact ---
 
-resource "local_file" "nginx_config" {
-  content  = module.nginx.nginx_config
-  filename = "${path.module}/rendered-nginx.conf"
-}
+# resource "local_file" "nginx_config" {
+#   content  = module.nginx.nginx_config
+#   filename = "${path.module}/rendered-nginx.conf"
+# }
 
-# --- Optional: deploy nginx config to the instance via SSH ---
+# # # --- Optional: deploy nginx config to the instance via SSH ---
 
-resource "null_resource" "deploy_nginx_config" {
-  count = var.deploy_nginx_config ? 1 : 0
+# resource "null_resource" "deploy_nginx_config" {
+#   count = var.deploy_nginx_config ? 1 : 0
 
-  provisioner "local-exec" {
-    command = <<-EOT
-      scp -o StrictHostKeyChecking=no -i ${var.public_key_path} ${path.module}/rendered-nginx.conf ${var.ssh_user}@${module.ec2.public_ips["nginx-vpc"]}:/tmp/nginx.conf
-      ssh -o StrictHostKeyChecking=no -i ${var.public_key_path} ${var.ssh_user}@${module.ec2.public_ips["nginx-vpc"]} 'sudo mv /tmp/nginx.conf /etc/nginx/nginx.conf && sudo nginx -t && sudo systemctl reload nginx'
-    EOT
-  }
+#   provisioner "local-exec" {
+#     command = <<-EOT
+#       scp -o StrictHostKeyChecking=no -i ${var.public_key_path} ${path.module}/rendered-nginx.conf ${var.ssh_user}@${module.ec2.public_ips["nginx-vpc"]}:/tmp/nginx.conf
+#       ssh -o StrictHostKeyChecking=no -i ${var.public_key_path} ${var.ssh_user}@${module.ec2.public_ips["nginx-vpc"]} 'sudo mv /tmp/nginx.conf /etc/nginx/nginx.conf && sudo nginx -t && sudo systemctl reload nginx'
+#     EOT
+#   }
 
-  depends_on = [
-    module.ec2,
-    local_file.nginx_config
-  ]
-}
+#   depends_on = [
+#     module.ec2,
+#     local_file.nginx_config
+#   ]
+# }
